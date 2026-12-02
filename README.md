@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VELOURA — Website E-Commerce Parfum 3D
 
-## Getting Started
+Platform e-commerce parfum mewah untuk pasar Indonesia dengan pengalaman visual botol 3D interaktif menggunakan Next.js (App Router), TypeScript, Tailwind CSS, React Three Fiber, Drei, GSAP ScrollTrigger, dan Zustand.
 
-First, run the development server:
+## Fitur MVP (Tahap 1–4 Selesai)
+
+1. **Viewer 3D & Beranda (`/`, `/demo-3d`)**:
+   - `<ProductViewer3D />` dengan `useGLTF` + Draco, HDRI studio terang, `ContactShadows`, `OrbitControls` dengan damping & sentuh, poster + `useProgress`, fallback 2D otomatis, dan `prefers-reduced-motion`.
+   - Hero 3D dengan **GSAP ScrollTrigger**, Koleksi Unggulan, Produk Terlaris, dan Cerita Brand.
+2. **Katalog & Detail Produk (`/produk`, `/produk/[slug]`)**:
+   - Grid gambar 2D ringan, filter kategori/aroma/harga/ukuran, pencarian, dan pengurutan.
+   - Detail produk dengan viewer 3D, galeri 2D, pilihan ukuran `30/50/100 ml`, piramida aroma, produk terkait, metadata SEO dinamis, `schema.org Product`, dan `sitemap.xml`.
+   - Terhubung ke Medusa.js Store API (`/store/products`) dengan fallback otomatis ke seed data lokal.
+3. **Keranjang, Checkout, Ongkir, Pembayaran, & Akun**:
+   - `/keranjang` (Zustand + sinkronisasi `/api/cart`).
+   - `/checkout` (alamat Indonesia, ongkir otomatis Biteship + fallback sandbox, Midtrans Snap Sandbox + webhook SHA-512 idempotent di `/api/webhooks/midtrans`).
+   - `/pesanan/[id]` (status pesanan, nomor resi, simulasi pembayaran sandbox).
+   - `/masuk`, `/daftar`, `/lupa-sandi`, `/akun` (autentikasi JWT HTTP-only cookie + bcrypt, profil, buku alamat, riwayat pesanan).
+4. **Panel Admin, Keamanan, & Legal (`/admin`, `/tentang`, `/kontak`, `/kebijakan-privasi`, `/syarat-ketentuan`)**:
+   - CRUD produk & varian, upload file `.glb` dan poster (maks 5 MB), manajemen status pesanan & input resi, cetak label pengiriman, daftar pelanggan, dan laporan omzet.
+   - Security headers & CDN cache headers di `next.config.ts`, serta rate limiting pada endpoint sensitif.
+
+## Akun Demo QA
+
+- **Admin**: `admin@veloura.id` / `AdminVeloura2026!`
+- **Pelanggan**: `pelanggan@veloura.id` / `Pelanggan2026!`
+
+## Cara Menjalankan Proyek
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Skrip Pengujian & Kualitas Kode
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checklist Peluncuran Produksi
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Set `AUTH_SECRET` acak yang kuat di environment produksi (Vercel).
+2. Isi `NEXT_PUBLIC_MEDUSA_BACKEND_URL` & `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` untuk menghubungkan Medusa.js + PostgreSQL.
+3. Isi `MIDTRANS_SERVER_KEY` & `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY`, lalu arahkan Notification URL Midtrans ke `https://domainanda.com/api/webhooks/midtrans`.
+4. Isi `BITESHIP_API_KEY` untuk tarif ongkir live JNE/J&T/SiCepat.
+5. Ganti penyimpanan `.data/` & `public/uploads/` ke PostgreSQL & Cloudflare R2/S3 sebelum trafik produksi tinggi.
